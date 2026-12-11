@@ -15,7 +15,7 @@ const env = {
 const config = loadConfig(env);
 const address = { country_id: 1, address_1: 'Example street', city_name: 'Miami', state: 'FL', zip: '33127' };
 const item = { sku_id: 1353, quantity: 22 };
-const profile = id => ({ customer_id: id, user_role: 'Customer', first_name: 'Test', email: 'customer@example.invalid',
+const profile = id => ({ customer_id: id, user_view: 'customer', first_name: 'Test', email: 'customer@example.invalid',
   get_full_phone: '+13055550000', country_calling: { two_letter_code: 'US' } });
 const sku = { id: 1353, name: 'Crew Neck Soccer Jersey', slug: 'soccer-jersey', published: true,
   minimum_order_quantity: 10, category_id: 2, subcategory_id: 1 };
@@ -37,7 +37,7 @@ function fixture() {
         scope: v === 'no-scope' ? 'staff' : 'customer', exp: (Date.now() / 1000) + (v === 'expired' ? -30 : 900) });
     }
     if (u.pathname === '/api/get-user') return Response.json({ user: {
-      ...profile(token === 'other' ? 9 : 7), ...(token === 'staff' ? { user_role: 'Admin' } : {}),
+      ...profile(token === 'other' ? 9 : 7), ...(token === 'staff' ? { user_view: 'admin' } : {}),
     } });
     if (u.pathname === '/api/apparel-skus/1353') return data(sku);
     if (u.pathname === '/api/apparel-skus/1369') return data({ ...sku, id: 1369, name: 'Soccer Shorts' });

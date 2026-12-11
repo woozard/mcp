@@ -95,11 +95,13 @@ export function createWooter(config, fetcher = fetch) {
       throw new AuthError('This connection is expired or is not authorized for the Wooter customer app.');
     }
     const profile = await api(fields('get-user',
-      'id,email,first_name,last_name,customer_id,factory_id,user_role,customer{id},get_full_phone,country_calling{two_letter_code}'), { token });
+      'id,email,first_name,last_name,customer_id,factory_id,user_view,customer{id},get_full_phone,country_calling{two_letter_code}'), { token });
     const user = profile?.user ?? unwrap(profile)?.user;
     const customerId = user?.customer_id ?? user?.customer?.id;
+    // user_view is "customer" for customer accounts. user_role is only set for
+    // designer/factory users, so checking it rejects every real customer.
     if (!positiveId(customerId) || (user?.customer?.id != null && user.customer.id !== customerId) || user?.factory_id ||
-        !config.customerRoles.includes(String(user?.user_role ?? '').toLowerCase())) {
+        !config.customerRoles.includes(String(user?.user_view ?? '').toLowerCase())) {
       throw new AuthError('Sign in with a Wooter customer account.');
     }
     return { token, customerId, user };
