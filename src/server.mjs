@@ -96,6 +96,13 @@ export function createApp(config, { store = new ReviewStore(config.dbPath, confi
     resource: config.publicMcpUrl, authorization_servers: [config.issuer],
     scopes_supported: ['customer'], bearer_methods_supported: ['header'], resource_name: 'Wooter Apparel',
   }));
+  // OpenAI Apps domain verification. Public, exact token, no auth, no redirect.
+  app.get('/.well-known/openai-apps-challenge', (_req, res) => {
+    res.status(200);
+    // res.set() appends charset=utf-8. OpenAI asks for exactly text/plain.
+    res.setHeader('Content-Type', 'text/plain');
+    res.end('dY07Sa8NN0tXP_SmmlqKvd4gThEecM8ye8_PvyH7llk');
+  });
   app.get('/health', (_req, res) => res.json({ ok: true }));
   app.post('/mcp', (req, res, next) => {
     // A browser Origin is optional for normal server-to-server MCP. Reject cross-origin browser posts.

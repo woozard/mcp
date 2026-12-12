@@ -151,6 +151,11 @@ test('MCP discovery, resource metadata, app-only confirmation and no staff tools
   assert.deepEqual(meta.authorization_servers, ['https://wooter.com']);
   const rejected = await fetch(base + '/mcp', { method: 'POST', headers: { Origin: 'https://other.example', 'Content-Type': 'application/json' }, body: '{}' });
   assert.equal(rejected.status, 403);
+  const challenge = await fetch(base + '/.well-known/openai-apps-challenge', { redirect: 'manual' });
+  assert.equal(challenge.status, 200);
+  assert.equal(challenge.headers.get('content-type'), 'text/plain');
+  assert.equal(challenge.headers.get('location'), null);
+  assert.equal(await challenge.text(), 'dY07Sa8NN0tXP_SmmlqKvd4gThEecM8ye8_PvyH7llk');
 }));
 
 test('guest quote keeps USD and pricing discrepancy; blocks unpublished SKUs and low quantities', async () => withServer(async ({ run, call, state }) => {
